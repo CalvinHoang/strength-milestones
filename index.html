@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Milestone Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    background: #0a0a0b;
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: #e4e4e7;
+    display: flex;
+    justify-content: center;
+    padding: 24px 16px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .inner { width: 100%; max-width: 480px; }
+
+  /* Setup */
+  .setup-card {
+    max-width: 380px; margin: 80px auto 0; padding: 48px 32px;
+    background: rgba(255,255,255,0.02); border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.06); text-align: center;
+  }
+  .setup-card .logo { font-size: 28px; color: #22c55e; margin-bottom: 16px; letter-spacing: 2px; }
+  .setup-card h1 { font-size: 24px; font-weight: 700; color: #fafafa; letter-spacing: -0.02em; margin-bottom: 8px; }
+  .setup-card p { font-size: 14px; color: #71717a; line-height: 1.5; }
+  .setup-card label {
+    display: block; font-size: 12px; color: #71717a; font-weight: 500;
+    text-transform: uppercase; letter-spacing: 0.06em; margin: 32px 0 8px; text-align: left;
+  }
+  .setup-card input[type="number"] {
+    width: 100%; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px; padding: 12px 14px; color: #fafafa; font-size: 18px; font-weight: 600;
+    outline: none; font-family: inherit; text-align: center;
+  }
+  .setup-card input:focus { border-color: rgba(34,197,94,0.4); }
+  .setup-card button {
+    margin-top: 24px; width: 100%; padding: 12px 0; background: #22c55e; color: #0a0a0b;
+    border: none; border-radius: 8px; font-size: 14px; font-weight: 700; letter-spacing: 0.02em;
+    font-family: inherit; cursor: pointer; transition: opacity 0.2s;
+  }
+  .setup-card button:disabled { opacity: 0.4; cursor: default; }
+
+  /* Header */
+  .header {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .header-left { display: flex; align-items: center; gap: 10px; }
+  .logo-sm { font-size: 16px; color: #22c55e; }
+  .header h1 { font-size: 22px; font-weight: 700; color: #fafafa; letter-spacing: -0.02em; }
+  .header .sub { font-size: 13px; color: #71717a; margin-top: 4px; margin-left: 26px; }
+  .header-right { display: flex; align-items: flex-start; gap: 14px; }
+
+  /* Edit toggle */
+  .edit-toggle {
+    width: 36px; height: 36px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08);
+    background: transparent; color: #52525b; cursor: pointer; display: flex;
+    align-items: center; justify-content: center; transition: all 0.2s; font-size: 15px;
+    margin-top: 2px;
+  }
+  .edit-toggle:hover { border-color: rgba(255,255,255,0.15); color: #a1a1aa; }
+  .edit-toggle.active { border-color: rgba(34,197,94,0.4); color: #22c55e; background: rgba(34,197,94,0.06); }
+
+  /* Ring */
+  .ring-wrap { position: relative; width: 72px; height: 72px; }
+  .ring-wrap svg { transform: rotate(-90deg); }
+  .ring-label {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 700; color: #fafafa; letter-spacing: -0.02em;
+  }
+
+  /* BW row */
+  .bw-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 16px; background: rgba(255,255,255,0.03); border-radius: 10px;
+    margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.05);
+  }
+  .bw-row span.label {
+    font-size: 13px; color: #71717a; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .bw-row .right { display: flex; align-items: center; gap: 8px; }
+  .bw-row input {
+    width: 64px; background: transparent; border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 6px; padding: 6px 8px; color: #fafafa; font-size: 15px; font-weight: 600;
+    text-align: right; outline: none; font-family: inherit;
+  }
+  .bw-row input:focus { border-color: rgba(34,197,94,0.4); }
+  .bw-row .unit { font-size: 13px; color: #52525b; font-weight: 500; }
+
+  /* Lift list */
+  .lift-list { display: flex; flex-direction: column; gap: 2px; }
+
+  .lift-row {
+    padding: 14px 16px; background: rgba(255,255,255,0.02); border-radius: 8px;
+    border-left: 3px solid transparent; transition: background 0.2s; position: relative;
+  }
+  .lift-row.done { border-left-color: #22c55e; }
+  .lift-row:hover { background: rgba(255,255,255,0.035); }
+
+  .lift-top { display: flex; justify-content: space-between; align-items: center; }
+  .lift-name { font-size: 15px; font-weight: 600; color: #e4e4e7; letter-spacing: -0.01em; }
+  .lift-name .check { color: #22c55e; margin-right: 6px; }
+  .lift-name-input {
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(34,197,94,0.4);
+    border-radius: 4px; padding: 2px 6px; color: #fafafa; font-size: 14px; font-weight: 600;
+    outline: none; font-family: inherit; width: 120px;
+  }
+  .lift-meta { font-size: 12px; color: #52525b; margin-top: 2px; }
+  .lift-meta .mult {
+    color: #71717a; cursor: pointer; padding: 1px 5px; border-radius: 4px;
+    transition: background 0.2s, color 0.2s; border-bottom: 1px dashed rgba(255,255,255,0.15);
+  }
+  .lift-meta .mult:hover { background: rgba(255,255,255,0.08); color: #a1a1aa; }
+  .mult-input {
+    width: 48px; background: rgba(255,255,255,0.06); border: 1px solid rgba(34,197,94,0.4);
+    border-radius: 4px; padding: 2px 4px; color: #fafafa; font-size: 12px; font-weight: 600;
+    text-align: center; outline: none; font-family: inherit;
+  }
+
+  .lift-right { display: flex; align-items: center; gap: 10px; cursor: pointer; min-width: 80px; justify-content: flex-end; }
+  .current-val { font-size: 16px; font-weight: 700; color: #fafafa; font-variant-numeric: tabular-nums; }
+  .pct-badge {
+    font-size: 11px; font-weight: 600; color: #71717a; background: rgba(255,255,255,0.05);
+    padding: 2px 7px; border-radius: 20px; font-variant-numeric: tabular-nums;
+  }
+  .lift-input {
+    width: 64px; background: rgba(255,255,255,0.06); border: 1px solid rgba(34,197,94,0.4);
+    border-radius: 6px; padding: 6px 8px; color: #fafafa; font-size: 15px; font-weight: 600;
+    text-align: right; outline: none; font-family: inherit;
+  }
+
+  /* Delete button */
+  .delete-btn {
+    position: absolute; top: 8px; right: 8px; width: 22px; height: 22px;
+    border-radius: 50%; border: 1px solid rgba(239,68,68,0.3); background: rgba(239,68,68,0.08);
+    color: #ef4444; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    font-size: 13px; line-height: 1; transition: all 0.2s; opacity: 0.7;
+  }
+  .delete-btn:hover { opacity: 1; background: rgba(239,68,68,0.15); border-color: rgba(239,68,68,0.5); }
+
+  /* Add lift */
+  .add-row {
+    padding: 12px 16px; border-radius: 8px; border: 1px dashed rgba(255,255,255,0.08);
+    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+    color: #52525b; font-size: 13px; font-weight: 500; transition: all 0.2s; margin-top: 2px;
+  }
+  .add-row:hover { border-color: rgba(34,197,94,0.3); color: #71717a; }
+  .add-row .plus { font-size: 16px; color: #22c55e; }
+
+  /* Add form */
+  .add-form {
+    padding: 14px 16px; border-radius: 8px; background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(34,197,94,0.15); margin-top: 2px;
+  }
+  .add-form-row { display: flex; gap: 8px; align-items: center; }
+  .add-form input[type="text"] {
+    flex: 1; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 6px; padding: 8px 10px; color: #fafafa; font-size: 14px; font-weight: 500;
+    outline: none; font-family: inherit;
+  }
+  .add-form input[type="text"]:focus { border-color: rgba(34,197,94,0.4); }
+  .add-form input[type="number"] {
+    width: 64px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 6px; padding: 8px 6px; color: #fafafa; font-size: 14px; font-weight: 500;
+    outline: none; font-family: inherit; text-align: center;
+  }
+  .add-form input[type="number"]:focus { border-color: rgba(34,197,94,0.4); }
+  .add-form .mult-suffix { font-size: 12px; color: #52525b; font-weight: 500; }
+  .add-form-btn {
+    padding: 8px 14px; background: #22c55e; color: #0a0a0b; border: none; border-radius: 6px;
+    font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; white-space: nowrap;
+  }
+  .add-form-btn:disabled { opacity: 0.4; cursor: default; }
+
+  /* Progress bar */
+  .bar-track {
+    height: 6px; border-radius: 3px; background: rgba(255,255,255,0.06);
+    overflow: hidden; margin-top: 8px;
+  }
+  .bar-fill { height: 100%; border-radius: 3px; transition: width 0.6s ease; }
+
+  .footer {
+    text-align: center; font-size: 11px; color: #3f3f46; margin-top: 24px; letter-spacing: 0.02em;
+  }
+
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+
+<div id="setup" class="setup-card">
+  <div class="logo">◆</div>
+  <h1>Milestone Tracker</h1>
+  <p>Enter your bodyweight to begin tracking your compound lift milestones.</p>
+  <label>Bodyweight (kg)</label>
+  <input type="number" id="setup-bw" placeholder="e.g. 80">
+  <button id="setup-btn" disabled>Start Tracking</button>
+</div>
+
+<div id="app" class="inner hidden">
+  <div class="header">
+    <div>
+      <div class="header-left">
+        <span class="logo-sm">◆</span>
+        <h1>Milestones</h1>
+      </div>
+      <p class="sub" id="completion-text"></p>
+    </div>
+    <div class="header-right">
+      <button class="edit-toggle" id="edit-toggle" title="Edit lifts">✎</button>
+      <div class="ring-wrap">
+        <svg width="72" height="72">
+          <circle cx="36" cy="36" r="31" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="5"/>
+          <circle id="ring" cx="36" cy="36" r="31" fill="none" stroke="#94a3b8" stroke-width="5"
+            stroke-dasharray="194.78" stroke-dashoffset="194.78" stroke-linecap="round"
+            style="transition: stroke-dashoffset 0.6s ease, stroke 0.4s ease"/>
+        </svg>
+        <span class="ring-label" id="ring-pct">0%</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="bw-row">
+    <span class="label">Bodyweight</span>
+    <div class="right">
+      <input type="number" id="bw-input">
+      <span class="unit">kg</span>
+    </div>
+  </div>
+
+  <div class="lift-list" id="lift-list"></div>
+  <div id="edit-area"></div>
+
+  <div class="footer">Tap value to update · tap multiplier to adjust target</div>
+</div>
+
+<script>
+const DEFAULT_MILESTONES = [
+  { id: "pullup", name: "Pull-up", multiplier: 1.0 },
+  { id: "bench", name: "Bench Press", multiplier: 1.0 },
+  { id: "row", name: "Barbell Row", multiplier: 1.0 },
+  { id: "zercher", name: "Zercher Squat", multiplier: 1.0 },
+  { id: "ohp", name: "OHP", multiplier: 0.75 },
+  { id: "rdl", name: "RDL", multiplier: 1.25 },
+  { id: "deadlift", name: "Deadlift", multiplier: 1.5 },
+];
+
+const KEY = "lift-milestones-v4";
+let nextId = 100;
+
+function load() {
+  try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch { return null; }
+}
+function save(data) {
+  localStorage.setItem(KEY, JSON.stringify(data));
+}
+
+function getColor(p) {
+  if (p >= 100) return "#22c55e";
+  if (p >= 75) return "#a3e635";
+  if (p >= 50) return "#facc15";
+  if (p >= 25) return "#fb923c";
+  return "#94a3b8";
+}
+
+function getGradient(p) {
+  if (p >= 100) return "linear-gradient(90deg, #22c55e, #4ade80)";
+  if (p >= 75) return "linear-gradient(90deg, #a3e635, #d9f99d)";
+  if (p >= 50) return "linear-gradient(90deg, #facc15, #fde68a)";
+  if (p >= 25) return "linear-gradient(90deg, #fb923c, #fdba74)";
+  return "linear-gradient(90deg, #94a3b8, #cbd5e1)";
+}
+
+function formatMult(m) {
+  if (m % 1 === 0) return m + "×";
+  return parseFloat(m.toFixed(2)) + "×";
+}
+
+function genId() { return "lift_" + (nextId++) + "_" + Date.now(); }
+
+let state = load() || {
+  bodyweight: "",
+  milestones: DEFAULT_MILESTONES.map(m => ({ id: m.id, name: m.name, multiplier: m.multiplier })),
+  lifts: {}
+};
+// Migration from old format
+if (!state.milestones) {
+  state.milestones = DEFAULT_MILESTONES.map(m => ({
+    id: m.id, name: m.name, multiplier: (state.multipliers && state.multipliers[m.id]) || m.multiplier
+  }));
+}
+
+let editMode = false;
+let editingLift = null;
+let editingMult = null;
+let editingName = null;
+let showAddForm = false;
+
+const setupEl = document.getElementById("setup");
+const appEl = document.getElementById("app");
+const setupBw = document.getElementById("setup-bw");
+const setupBtn = document.getElementById("setup-btn");
+const bwInput = document.getElementById("bw-input");
+const liftList = document.getElementById("lift-list");
+const editArea = document.getElementById("edit-area");
+const ringEl = document.getElementById("ring");
+const ringPct = document.getElementById("ring-pct");
+const completionText = document.getElementById("completion-text");
+const editToggle = document.getElementById("edit-toggle");
+
+setupBw.addEventListener("input", () => {
+  setupBtn.disabled = !(parseFloat(setupBw.value) > 0);
+});
+setupBtn.addEventListener("click", () => {
+  state.bodyweight = setupBw.value;
+  save(state);
+  showApp();
+});
+
+editToggle.addEventListener("click", () => {
+  editMode = !editMode;
+  editToggle.classList.toggle("active", editMode);
+  editingLift = null;
+  editingMult = null;
+  editingName = null;
+  showAddForm = false;
+  render();
+});
+
+if (state.bodyweight && parseFloat(state.bodyweight) > 0) showApp();
+
+function showApp() {
+  setupEl.classList.add("hidden");
+  appEl.classList.remove("hidden");
+  bwInput.value = state.bodyweight;
+  render();
+}
+
+bwInput.addEventListener("input", () => {
+  state.bodyweight = bwInput.value;
+  save(state);
+  render();
+});
+
+function deleteMilestone(id) {
+  state.milestones = state.milestones.filter(m => m.id !== id);
+  delete state.lifts[id];
+  save(state);
+  render();
+}
+
+function addMilestone(name, multiplier) {
+  const id = genId();
+  state.milestones.push({ id, name, multiplier });
+  save(state);
+  showAddForm = false;
+  render();
+}
+
+function render() {
+  const bw = parseFloat(state.bodyweight) || 0;
+  let totalPct = 0;
+  let completed = 0;
+
+  liftList.innerHTML = "";
+
+  state.milestones.forEach(m => {
+    const target = bw * m.multiplier;
+    const current = parseFloat(state.lifts[m.id]) || 0;
+    const pct = target > 0 ? Math.min((current / target) * 100, 100) : 0;
+    const done = pct >= 100;
+    totalPct += pct;
+    if (done) completed++;
+
+    const row = document.createElement("div");
+    row.className = "lift-row" + (done ? " done" : "");
+
+    const isEditingLift = editingLift === m.id;
+    const isEditingMult = editingMult === m.id;
+    const isEditingName = editingName === m.id;
+
+    const multDisplay = isEditingMult
+      ? `<input class="mult-input" type="number" step="0.05" value="${m.multiplier}" data-id="${m.id}">`
+      : `<span class="mult" data-mult-id="${m.id}">${formatMult(m.multiplier)} BW</span>`;
+
+    const nameDisplay = isEditingName
+      ? `<input class="lift-name-input" type="text" value="${m.name}" data-name-id="${m.id}">`
+      : `<div class="lift-name">${done ? '<span class="check">✓</span>' : ""}${editMode ? '<span class="name-editable" data-name-click="' + m.id + '">' + m.name + '</span>' : m.name}</div>`;
+
+    row.innerHTML = `
+      ${editMode ? '<button class="delete-btn" data-del="' + m.id + '">×</button>' : ''}
+      <div class="lift-top">
+        <div style="flex:1;min-width:0">
+          ${nameDisplay}
+          <div class="lift-meta">Target: ${bw > 0 ? target.toFixed(1) + " kg" : "—"} ${multDisplay}</div>
+        </div>
+        <div class="lift-right" data-id="${m.id}">
+          ${isEditingLift
+            ? `<input class="lift-input" type="number" value="${state.lifts[m.id] || ""}" placeholder="0">`
+            : `<span class="current-val">${current > 0 ? current : "—"}</span><span class="pct-badge">${Math.round(pct)}%</span>`
+          }
+        </div>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${pct}%;background:${getGradient(pct)};${done ? "box-shadow:0 0 12px rgba(34,197,94,0.4)" : ""}"></div>
+      </div>
+    `;
+
+    // Delete
+    const delBtn = row.querySelector(`[data-del="${m.id}"]`);
+    if (delBtn) {
+      delBtn.addEventListener("click", (e) => { e.stopPropagation(); deleteMilestone(m.id); });
+    }
+
+    // Name edit
+    if (editMode && !isEditingName) {
+      const nameEl = row.querySelector(`[data-name-click="${m.id}"]`);
+      if (nameEl) {
+        nameEl.style.cursor = "pointer";
+        nameEl.style.borderBottom = "1px dashed rgba(255,255,255,0.15)";
+        nameEl.addEventListener("click", (e) => {
+          e.stopPropagation();
+          editingName = m.id;
+          editingLift = null;
+          editingMult = null;
+          render();
+        });
+      }
+    }
+    if (isEditingName) {
+      const nameInp = row.querySelector(".lift-name-input");
+      setTimeout(() => { nameInp.focus(); nameInp.select(); }, 0);
+      nameInp.addEventListener("blur", () => {
+        const val = nameInp.value.trim();
+        if (val) m.name = val;
+        save(state);
+        editingName = null;
+        render();
+      });
+      nameInp.addEventListener("keydown", e => { if (e.key === "Enter") nameInp.blur(); });
+      nameInp.addEventListener("click", e => e.stopPropagation());
+    }
+
+    // Lift value edit
+    if (!isEditingLift && !editMode) {
+      row.querySelector(".lift-right").addEventListener("click", () => {
+        editingLift = m.id;
+        editingMult = null;
+        render();
+      });
+    }
+    if (isEditingLift) {
+      const inp = row.querySelector(".lift-input");
+      setTimeout(() => inp.focus(), 0);
+      inp.addEventListener("blur", () => {
+        state.lifts[m.id] = inp.value;
+        save(state);
+        editingLift = null;
+        render();
+      });
+      inp.addEventListener("keydown", e => { if (e.key === "Enter") inp.blur(); });
+    }
+
+    // Multiplier edit
+    if (!isEditingMult) {
+      const multEl = row.querySelector(`[data-mult-id="${m.id}"]`);
+      if (multEl) {
+        multEl.addEventListener("click", e => {
+          e.stopPropagation();
+          editingMult = m.id;
+          editingLift = null;
+          editingName = null;
+          render();
+        });
+      }
+    }
+    if (isEditingMult) {
+      const multInp = row.querySelector(".mult-input");
+      setTimeout(() => { multInp.focus(); multInp.select(); }, 0);
+      multInp.addEventListener("blur", () => {
+        const val = parseFloat(multInp.value);
+        if (val > 0) m.multiplier = parseFloat(val.toFixed(2));
+        save(state);
+        editingMult = null;
+        render();
+      });
+      multInp.addEventListener("keydown", e => { if (e.key === "Enter") multInp.blur(); });
+      multInp.addEventListener("click", e => e.stopPropagation());
+    }
+
+    liftList.appendChild(row);
+  });
+
+  // Edit area: add button / form
+  editArea.innerHTML = "";
+  if (editMode) {
+    if (showAddForm) {
+      const form = document.createElement("div");
+      form.className = "add-form";
+      form.innerHTML = `
+        <div class="add-form-row">
+          <input type="text" id="add-name" placeholder="Lift name">
+          <input type="number" id="add-mult" step="0.05" value="1.0" style="width:56px">
+          <span class="mult-suffix">× BW</span>
+          <button class="add-form-btn" id="add-confirm">Add</button>
+        </div>
+      `;
+      editArea.appendChild(form);
+
+      const nameInp = document.getElementById("add-name");
+      const multInp = document.getElementById("add-mult");
+      const confirmBtn = document.getElementById("add-confirm");
+      setTimeout(() => nameInp.focus(), 0);
+
+      confirmBtn.addEventListener("click", () => {
+        const name = nameInp.value.trim();
+        const mult = parseFloat(multInp.value);
+        if (name && mult > 0) addMilestone(name, mult);
+      });
+      nameInp.addEventListener("keydown", e => {
+        if (e.key === "Enter") {
+          const name = nameInp.value.trim();
+          const mult = parseFloat(multInp.value);
+          if (name && mult > 0) addMilestone(name, mult);
+        }
+      });
+    } else {
+      const addRow = document.createElement("div");
+      addRow.className = "add-row";
+      addRow.innerHTML = `<span class="plus">+</span> Add lift`;
+      addRow.addEventListener("click", () => { showAddForm = true; render(); });
+      editArea.appendChild(addRow);
+    }
+  }
+
+  // Overall
+  const count = state.milestones.length;
+  const overall = count > 0 ? totalPct / count : 0;
+  const circumference = 2 * Math.PI * 31;
+  const offset = circumference - (Math.min(overall, 100) / 100) * circumference;
+
+  ringEl.setAttribute("stroke-dashoffset", offset);
+  ringEl.setAttribute("stroke", getColor(overall));
+  ringPct.textContent = Math.round(overall) + "%";
+
+  completionText.textContent = completed === count
+    ? "All milestones hit."
+    : `${completed}/${count} complete`;
+}
+</script>
+</body>
+</html>
